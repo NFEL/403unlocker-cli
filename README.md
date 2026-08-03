@@ -77,6 +77,22 @@ Example:
 
 ## Flags
 - `--help`: Display help for any command.
+- `--dns-config-url`: Override the URL used to download the DNS server list.
+- `--docker-config-url`: Override the URL used to download the Docker registry list.
+
+The download URLs can also be configured with the `UNLOCKER_DNS_CONFIG_URL` and
+`UNLOCKER_DOCKER_CONFIG_URL` environment variables. Command-line flags take
+precedence over their corresponding environment variables.
+
+Example:
+```bash
+UNLOCKER_DNS_CONFIG_URL="https://mirror.example.com/dns.yml" \
+403unlocker check "https://pkg.go.dev"
+
+403unlocker docker \
+  --docker-config-url "https://mirror.example.com/dockerRegistry.yml" \
+  "gitlab/gitlab-ce:17.0.0-ce.0"
+```
 
 ---
 

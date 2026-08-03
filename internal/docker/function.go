@@ -68,7 +68,6 @@ func (cr *countingReader) Close() error {
 
 // DownloadDockerImage downloads a Docker image from a registry and tracks the bytes downloaded.
 func DownloadDockerImage(ctx context.Context, imageName, registry, outputPath string) (int64, error) {
-
 	fullImageName := registry + "/" + imageName
 
 	// Parse the image reference.
@@ -86,7 +85,7 @@ func DownloadDockerImage(ctx context.Context, imageName, registry, outputPath st
 	}
 
 	// Ensure output directory exists.
-	if err := os.MkdirAll(outputPath, 0755); err != nil {
+	if err := os.MkdirAll(outputPath, 0o755); err != nil {
 		return transport.Bytes, fmt.Errorf("failed to create output directory: %v", err)
 	}
 

@@ -27,15 +27,27 @@ const (
 	White   = "\033[97m"
 
 	// DNS config
-	DNS_CONFIG_FILE         = ".config/403unlocker/dns.yml"
-	CHECKED_DNS_CONFIG_FILE = ".config/403unlocker/checked_dns.yml"
-	DOCKER_CONFIG_FILE      = ".config/403unlocker/dockerRegistry.yml"
-	DNS_CONFIG_URL          = "https://raw.githubusercontent.com/403unlocker/403Unlocker-cli/refs/heads/main/config/dns.yml"
-	DOCKER_CONFIG_URL       = "https://raw.githubusercontent.com/403unlocker/403Unlocker-cli/refs/heads/main/config/dockerRegistry.yml"
+	DNS_CONFIG_FILE           = ".config/403unlocker/dns.yml"
+	CHECKED_DNS_CONFIG_FILE   = ".config/403unlocker/checked_dns.yml"
+	DOCKER_CONFIG_FILE        = ".config/403unlocker/dockerRegistry.yml"
+	DEFAULT_DNS_CONFIG_URL    = "https://raw.githubusercontent.com/403unlocker/403Unlocker-cli/refs/heads/main/config/dns.yml"
+	DEFAULT_DOCKER_CONFIG_URL = "https://raw.githubusercontent.com/403unlocker/403Unlocker-cli/refs/heads/main/config/dockerRegistry.yml"
 
 	// OS names
 	WINDOWS_OS_NAME = "windows"
 )
+
+var (
+	DNS_CONFIG_URL    = configURLFromEnv("UNLOCKER_DNS_CONFIG_URL", DEFAULT_DNS_CONFIG_URL)
+	DOCKER_CONFIG_URL = configURLFromEnv("UNLOCKER_DOCKER_CONFIG_URL", DEFAULT_DOCKER_CONFIG_URL)
+)
+
+func configURLFromEnv(name, fallback string) string {
+	if value := os.Getenv(name); value != "" {
+		return value
+	}
+	return fallback
+}
 
 // FormatDataSize converts the size in bytes to a human-readable string in KB, MB, or GB.
 func FormatDataSize(bytes int64) string {
@@ -56,6 +68,7 @@ func FormatDataSize(bytes int64) string {
 		return fmt.Sprintf("%d Bytes", bytes)
 	}
 }
+
 func DownloadConfigFile(url, path string) error {
 	homeDir := GetHomeDir()
 	if homeDir == "" {
@@ -70,7 +83,6 @@ func DownloadConfigFile(url, path string) error {
 	}
 
 	out, err := os.Create(filePath)
-
 	if err != nil {
 		fmt.Println(err)
 
@@ -84,7 +96,6 @@ func DownloadConfigFile(url, path string) error {
 	}
 
 	resp, err := http.Get(url)
-
 	if err != nil {
 		fmt.Println("Could not get the response: ", err)
 		return err
@@ -93,7 +104,6 @@ func DownloadConfigFile(url, path string) error {
 	defer resp.Body.Close()
 
 	_, err = io.Copy(out, resp.Body)
-
 	if err != nil {
 		fmt.Println("Could not copy content file")
 		return err
@@ -113,7 +123,6 @@ func WriteDNSToFile(filename string, dnsList []string) error {
 	if os.IsNotExist(err) {
 		file, err := os.Create(filename)
 		if err != nil {
-			fmt.Printf("Error creating file %s: %v\n", filename, err)
 			return err
 		}
 		file.Close()
@@ -126,7 +135,7 @@ func WriteDNSToFile(filename string, dnsList []string) error {
 		fmt.Printf("%v", err)
 		return err
 	}
-	err = os.WriteFile(filename, yamlData, 0644)
+	err = os.WriteFile(filename, yamlData, 0o644)
 	if err != nil {
 		fmt.Printf("Error writing to file %s: %v\n", filename, err)
 		return err
@@ -195,6 +204,7 @@ func ChangeDNS(dns string) *http.Client {
 	}
 	return client
 }
+
 func GetHomeDir() string {
 	if runtime.GOOS == WINDOWS_OS_NAME {
 		return os.Getenv("USERPROFILE")
@@ -202,6 +212,7 @@ func GetHomeDir() string {
 		return os.Getenv("HOME")
 	}
 }
+
 func GetTempDir() string {
 	if runtime.GOOS == WINDOWS_OS_NAME {
 		return os.Getenv("TEMP")
@@ -209,6 +220,7 @@ func GetTempDir() string {
 		return "/tmp"
 	}
 }
+
 func AddPathToDir(baseDir, extraDir string) string {
 	if runtime.GOOS == WINDOWS_OS_NAME {
 		return baseDir + "\\" + extraDir

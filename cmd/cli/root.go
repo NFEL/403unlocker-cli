@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/403unlocker/403unlocker-cli/internal/common"
 	"github.com/spf13/cobra"
 )
 
@@ -25,4 +26,16 @@ func Execute() {
 }
 
 func init() {
+	rootCmd.PersistentFlags().StringVar(
+		&common.DNS_CONFIG_URL,
+		"dns-config-url",
+		common.DNS_CONFIG_URL,
+		"URL used to download the DNS server list (env: UNLOCKER_DNS_CONFIG_URL)",
+	)
+	rootCmd.PersistentFlags().StringVar(
+		&common.DOCKER_CONFIG_URL,
+		"docker-config-url",
+		common.DOCKER_CONFIG_URL,
+		"URL used to download the Docker registry list (env: UNLOCKER_DOCKER_CONFIG_URL)",
+	)
 }
